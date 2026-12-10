@@ -85,19 +85,18 @@ jobs:
       - name: Add SDL2 header include path
         run: |
           test -f app/src/main/jni/SDL/include/SDL.h
+          test -f app/src/main/jni/SDL/lib/arm64-v8a/libSDL2.a
           python3 - <<'PY'
           from pathlib import Path
           p = Path("CMakeLists.txt")
-          s = p.read_text()
-          link = "link_directories(${CMAKE_CURRENT_LIST_DIR}/app/src/main/jni/SDL/lib/${ANDROID_ABI})"
-          s = "\n".join(line for line in s.splitlines() if "link_directories(" not in line)
-          if link not in s:
-              s = s.replace("project(", link + "\\nproject(", 1)
-          if "target_include_directories(main PRIVATE" not in s:
-              s = s.replace("target_compile_options(main PRIVATE -w)", "target_include_directories(main PRIVATE ${CMAKE_CURRENT_LIST_DIR}/app/src/main/jni/SDL/include)\\ntarget_compile_options(main PRIVATE -w)", 1)
-          p.write_text(s + "\\n")
+          lines = p.read_text().splitlines()
+          lines = [line for line in lines if "link_directories(" not in line]
+          project_index = next(i for i, line in enumerate(lines) if line.strip().startswith("project("))
+          lines.insert(project_index + 1, "link_directories(${CMAKE_CURRENT_LIST_DIR}/app/src/main/jni/SDL/lib/${ANDROID_ABI})")
+          compile_index = next(i for i, line in enumerate(lines) if "target_compile_options(main PRIVATE -w)" in line)
+          lines.insert(compile_index, "target_include_directories(main PRIVATE ${CMAKE_CURRENT_LIST_DIR}/app/src/main/jni/SDL/include)")
+          p.write_text("\n".join(lines) + "\n")
           PY
-          ls -l app/src/main/jni/SDL/lib/arm64-v8a/libSDL2.a
         working-directory: source/TamaPoke-main/android
 
       - name: Build debug APK
