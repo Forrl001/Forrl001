@@ -31,6 +31,10 @@ jobs:
           unzip -q TamaPoke-Android-Project.zip -d source
           test -f source/TamaPoke-main/android/app/build.gradle
 
+      - name: Fix Android CMake path
+        run: sed -i "s#../../CMakeLists.txt#../CMakeLists.txt#" app/build.gradle
+        working-directory: source/TamaPoke-main/android
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
