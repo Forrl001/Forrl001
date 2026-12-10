@@ -52,10 +52,10 @@ jobs:
               icon.resize((size, size), Image.Resampling.LANCZOS).save(dest / "ic_launcher_foreground.png")
           values = root / "res" / "values"
           values.mkdir(parents=True, exist_ok=True)
-          (values / "ic_launcher_background.xml").write_text('<resources><color name="ic_launcher_background">#020408</color></resources>\\n')
+          (values / "ic_launcher_background.xml").write_text('<resources><color name="ic_launcher_background">#020408</color></resources>')
           adaptive = root / "res" / "mipmap-anydpi-v26"
           adaptive.mkdir(parents=True, exist_ok=True)
-          xml = '<?xml version="1.0" encoding="utf-8"?>\\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ic_launcher_background"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>\\n'
+          xml = '<?xml version="1.0" encoding="utf-8"?><adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ic_launcher_background"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>'
           (adaptive / "ic_launcher.xml").write_text(xml)
           (adaptive / "ic_launcher_round.xml").write_text(xml)
           for manifest in root.rglob("AndroidManifest.xml"):
