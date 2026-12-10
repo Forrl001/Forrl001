@@ -69,6 +69,7 @@ jobs:
         working-directory: source/TamaPoke-main/android
 
       - name: Build SDL2 static library for Android ARM64
+        working-directory: source/TamaPoke-main/android
         run: |
           cmake -S app/src/main/jni/SDL -B build-sdl2 \
             -DCMAKE_TOOLCHAIN_FILE="$ANDROID_HOME/ndk/27.2.12479018/build/cmake/android.toolchain.cmake" \
