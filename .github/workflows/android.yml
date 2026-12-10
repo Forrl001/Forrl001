@@ -3,7 +3,8 @@ name: Build TamaPoke Android APK
 on:
   push:
     paths:
-      - 'TamaPoke-Android-Project.zip'
+      - 'TamaPoke-Android-Project.zip.part1'
+      - 'TamaPoke-Android-Project.zip.part2'
       - '.github/workflows/android.yml'
   workflow_dispatch:
 
@@ -17,8 +18,12 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Confirm Android project archive exists
-        run: test -f TamaPoke-Android-Project.zip
+      - name: Reassemble Android project archive
+        run: |
+          test -f TamaPoke-Android-Project.zip.part1
+          test -f TamaPoke-Android-Project.zip.part2
+          cat TamaPoke-Android-Project.zip.part1 TamaPoke-Android-Project.zip.part2 > TamaPoke-Android-Project.zip
+          unzip -tq TamaPoke-Android-Project.zip
 
       - name: Extract Android project
         run: |
