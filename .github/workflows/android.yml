@@ -33,6 +33,7 @@ jobs:
 
       - name: Install TamaPoke launcher icon
         run: |
+          python3 -m pip install --user Pillow
           python3 - <<'PY'
           from pathlib import Path
           import base64, re
