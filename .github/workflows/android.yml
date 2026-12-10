@@ -68,19 +68,21 @@ jobs:
         run: bash ./bootstrap-sdl.sh
         working-directory: source/TamaPoke-main/android
 
-      - name: Build SDL2 static library for Android ARM64
+      - name: Build SDL2 static libraries for Android
         working-directory: source/TamaPoke-main/android
         run: |
-          cmake -S app/src/main/jni/SDL -B build-sdl2 \
-            -DCMAKE_TOOLCHAIN_FILE="$ANDROID_HOME/ndk/27.2.12479018/build/cmake/android.toolchain.cmake" \
-            -DANDROID_ABI=arm64-v8a \
-            -DANDROID_PLATFORM=android-23 \
-            -DSDL_SHARED=OFF \
-            -DSDL_STATIC=ON \
-            -DCMAKE_ARCHIVE_OUTPUT_DIRECTORY="$PWD/app/src/main/jni/SDL/lib/arm64-v8a"
-          cmake --build build-sdl2 --config Release --parallel 2
-          find app/src/main/jni/SDL/lib/arm64-v8a -maxdepth 1 -type f -name 'libSDL2*.a' -print
-          test -f app/src/main/jni/SDL/lib/arm64-v8a/libSDL2.a
+          for ABI in arm64-v8a armeabi-v7a; do
+            mkdir -p "app/src/main/jni/SDL/lib/$ABI"
+            cmake -S app/src/main/jni/SDL -B "build-sdl2-$ABI" \
+              -DCMAKE_TOOLCHAIN_FILE="$ANDROID_HOME/ndk/27.2.12479018/build/cmake/android.toolchain.cmake" \
+              -DANDROID_ABI="$ABI" \
+              -DANDROID_PLATFORM=android-23 \
+              -DSDL_SHARED=OFF \
+              -DSDL_STATIC=ON \
+              -DCMAKE_ARCHIVE_OUTPUT_DIRECTORY="$PWD/app/src/main/jni/SDL/lib/$ABI"
+            cmake --build "build-sdl2-$ABI" --config Release --parallel 2
+            test -f "app/src/main/jni/SDL/lib/$ABI/libSDL2.a"
+          done
 
       - name: Add SDL2 header include path
         run: |
