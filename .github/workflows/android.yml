@@ -37,7 +37,7 @@ jobs:
           from pathlib import Path
           p = Path("source/TamaPoke-main/android/app/src/main/jni/android_main.cpp")
           s = p.read_text()
-          shim = "#include <sys/stat.h>\\n#define SDL_mkdir(path) mkdir((path), 0777)\\n"
+          shim = "#include <sys/stat.h>\n#define SDL_mkdir(path) mkdir((path), 0777)\n"
           if "define SDL_mkdir" not in s:
               p.write_text(shim + s)
           PY
