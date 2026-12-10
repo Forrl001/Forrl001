@@ -118,10 +118,22 @@ jobs:
         run: gradle --no-daemon -Pandroid.injected.build.abi=arm64-v8a assembleDebug
         working-directory: source/TamaPoke-main/android
 
+      - name: Locate APK
+        id: locate-apk
+        run: |
+          APK="$(find source/TamaPoke-main/android -type f -name '*.apk' -print -quit)"
+          if [ -z "$APK" ]; then
+            echo "No APK was produced. Available build outputs:"
+            find source/TamaPoke-main/android/app/build/outputs -maxdepth 6 -type f -print || true
+            exit 1
+          fi
+          echo "path=$APK" >> "$GITHUB_OUTPUT"
+          echo "Found APK: $APK"
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: TamaPoke-Android-debug
-          path: source/TamaPoke-main/android/app/build/outputs/apk/debug/*.apk
+          path: ${{ steps.locate-apk.outputs.path }}
           if-no-files-found: error
           retention-days: 14
