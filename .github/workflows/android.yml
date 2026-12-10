@@ -95,6 +95,7 @@ jobs:
           lines.insert(project_index + 1, "link_directories(${CMAKE_CURRENT_LIST_DIR}/app/src/main/jni/SDL/lib/${ANDROID_ABI})")
           compile_index = next(i for i, line in enumerate(lines) if "target_compile_options(main PRIVATE -w)" in line)
           lines.insert(compile_index, "target_include_directories(main PRIVATE ${CMAKE_CURRENT_LIST_DIR}/app/src/main/jni/SDL/include)")
+          lines.insert(compile_index + 1, "target_link_libraries(main PRIVATE android log)")
           p.write_text("\n".join(lines) + "\n")
           PY
         working-directory: source/TamaPoke-main/android
