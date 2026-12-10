@@ -40,7 +40,7 @@ jobs:
           print("Manifests:", manifests)
           for p in manifests:
               s = p.read_text()
-              s2 = re.sub(r'\\s+android:testOnly="true"', '', s)
+              s2 = re.sub(r'\s+android:testOnly="true"', '', s)
               if s2 != s:
                   print("Removed android:testOnly from", p)
                   p.write_text(s2)
@@ -130,7 +130,7 @@ jobs:
         working-directory: source/TamaPoke-main/android
 
       - name: Build debug APK
-        run: gradle --no-daemon -Pandroid.injected.build.abi=arm64-v8a assembleDebug
+        run: gradle --no-daemon -Pandroid.injected.build.abi=arm64-v8a -Pandroid.injected.testOnly=false assembleDebug
         working-directory: source/TamaPoke-main/android
 
       - name: Locate APK
