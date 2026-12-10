@@ -130,10 +130,22 @@ jobs:
           echo "path=$APK" >> "$GITHUB_OUTPUT"
           echo "Found APK: $APK"
 
+      - name: Validate APK install package
+        run: |
+          APK="${{ steps.locate-apk.outputs.path }}"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee apk-badging.txt
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK" | tee apk-signature.txt
+          unzip -l "$APK" | grep -E 'lib/|assets/sprites-' | tee apk-native-assets.txt
+          grep -q "lib/arm64-v8a/" apk-native-assets.txt
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: TamaPoke-Android-debug
-          path: ${{ steps.locate-apk.outputs.path }}
+          path: |
+            ${{ steps.locate-apk.outputs.path }}
+            apk-badging.txt
+            apk-signature.txt
+            apk-native-assets.txt
           if-no-files-found: error
           retention-days: 14
