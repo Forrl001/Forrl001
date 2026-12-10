@@ -31,6 +31,31 @@ jobs:
           unzip -q TamaPoke-Android-Project.zip -d source
           test -f source/TamaPoke-main/android/app/build.gradle
 
+      - name: Install TamaPoke launcher icon
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import base64, re
+          from PIL import Image
+          root = Path("source/TamaPoke-main/android/app/src/main")
+          encoded = Path("tamapoke-android-icon.png.b64").read_text().strip()
+          icon = Image.open(__import__("io").BytesIO(base64.b64decode(encoded))).convert("RGBA")
+          sizes = {"mipmap-mdpi":48, "mipmap-hdpi":72, "mipmap-xhdpi":96, "mipmap-xxhdpi":144, "mipmap-xxxhdpi":192}
+          for folder, size in sizes.items():
+              dest = root / "res" / folder
+              dest.mkdir(parents=True, exist_ok=True)
+              icon.resize((size, size), Image.Resampling.LANCZOS).save(dest / "ic_launcher.png")
+              icon.resize((size, size), Image.Resampling.LANCZOS).save(dest / "ic_launcher_round.png")
+          manifests = list(root.rglob("AndroidManifest.xml"))
+          for manifest in manifests:
+              s = manifest.read_text()
+              s, n1 = re.subn(r'android:icon="[^"]+"', 'android:icon="@mipmap/ic_launcher"', s)
+              s, n2 = re.subn(r'android:roundIcon="[^"]+"', 'android:roundIcon="@mipmap/ic_launcher_round"', s)
+              if n1 == 0:
+                  s = re.sub(r'<application\\b', '<application android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round"', s, count=1)
+              manifest.write_text(s)
+          print("Installed transparent TamaPoke launcher icon")
+          PY
       - name: Remove test-only installation restriction
         run: |
           python3 - <<'PY'
