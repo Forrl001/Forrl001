@@ -92,11 +92,20 @@ jobs:
               -DCMAKE_TOOLCHAIN_FILE="$ANDROID_HOME/ndk/27.2.12479018/build/cmake/android.toolchain.cmake" \
               -DANDROID_ABI="$ABI" \
               -DANDROID_PLATFORM=android-23 \
-              -DSDL_SHARED=OFF \
+              -DSDL_SHARED=ON \
               -DSDL_STATIC=ON \
               -DCMAKE_ARCHIVE_OUTPUT_DIRECTORY="$PWD/app/src/main/jni/SDL/lib/$ABI"
             cmake --build "build-sdl2-$ABI" --config Release --parallel 2
             test -f "app/src/main/jni/SDL/lib/$ABI/libSDL2.a"
+            SDL_SO="$(find "build-sdl2-$ABI" -type f -name 'libSDL2.so' -print -quit)"
+            if [ -z "$SDL_SO" ]; then
+              echo "SDL2 shared library was not produced for $ABI"
+              find "build-sdl2-$ABI" -type f -name '*.so' -print
+              exit 1
+            fi
+            mkdir -p "app/src/main/jniLibs/$ABI"
+            cp "$SDL_SO" "app/src/main/jniLibs/$ABI/libSDL2.so"
+            test -f "app/src/main/jniLibs/$ABI/libSDL2.so"
           done
 
       - name: Add SDL2 header include path
