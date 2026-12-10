@@ -31,6 +31,17 @@ jobs:
           unzip -q TamaPoke-Android-Project.zip -d source
           test -f source/TamaPoke-main/android/app/build.gradle
 
+      - name: Add Android directory creation compatibility shim
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("source/TamaPoke-main/android/app/src/main/jni/android_main.cpp")
+          s = p.read_text()
+          shim = "#include <sys/stat.h>\\n#define SDL_mkdir(path) mkdir((path), 0777)\\n"
+          if "define SDL_mkdir" not in s:
+              p.write_text(shim + s)
+          PY
+
       - name: Fix Android CMake path
         run: sed -i "s#../../CMakeLists.txt#../CMakeLists.txt#" app/build.gradle
         working-directory: source/TamaPoke-main/android
