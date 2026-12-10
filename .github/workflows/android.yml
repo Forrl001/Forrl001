@@ -36,28 +36,37 @@ jobs:
           python3 -m pip install --user Pillow
           python3 - <<'PY'
           from pathlib import Path
-          import base64, re
+          import base64, io, re
           from PIL import Image
           root = Path("source/TamaPoke-main/android/app/src/main")
-          encoded = Path("tamapoke-android-icon.png.b64").read_text().strip()
-          icon = Image.open(__import__("io").BytesIO(base64.b64decode(encoded))).convert("RGBA")
+          icon = Image.open(io.BytesIO(base64.b64decode(Path("tamapoke-android-icon.png.b64").read_text().strip()))).convert("RGBA")
+          opaque = Image.new("RGBA", icon.size, (2, 4, 8, 255))
+          opaque.alpha_composite(icon)
           sizes = {"mipmap-mdpi":48, "mipmap-hdpi":72, "mipmap-xhdpi":96, "mipmap-xxhdpi":144, "mipmap-xxxhdpi":192}
           for folder, size in sizes.items():
               dest = root / "res" / folder
               dest.mkdir(parents=True, exist_ok=True)
-              icon.resize((size, size), Image.Resampling.LANCZOS).save(dest / "ic_launcher.png")
-              icon.resize((size, size), Image.Resampling.LANCZOS).save(dest / "ic_launcher_round.png")
-          manifests = list(root.rglob("AndroidManifest.xml"))
-          for manifest in manifests:
+              resized = opaque.resize((size, size), Image.Resampling.LANCZOS)
+              resized.save(dest / "ic_launcher.png")
+              resized.save(dest / "ic_launcher_round.png")
+          values = root / "res" / "values"
+          values.mkdir(parents=True, exist_ok=True)
+          (values / "ic_launcher_background.xml").write_text('<resources><color name="ic_launcher_background">#020408</color></resources>\n')
+          adaptive = root / "res" / "mipmap-anydpi-v26"
+          adaptive.mkdir(parents=True, exist_ok=True)
+          xml = '<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ic_launcher_background"/><foreground android:drawable="@mipmap/ic_launcher"/></adaptive-icon>\n'
+          (adaptive / "ic_launcher.xml").write_text(xml)
+          (adaptive / "ic_launcher_round.xml").write_text(xml)
+          for manifest in root.rglob("AndroidManifest.xml"):
               s = manifest.read_text()
-              s, n1 = re.subn(r'android:icon="[^"]+"', 'android:icon="@mipmap/ic_launcher"', s)
-              s, n2 = re.subn(r'android:roundIcon="[^"]+"', 'android:roundIcon="@mipmap/ic_launcher_round"', s)
-              if n1 == 0:
+              s = re.sub(r'android:icon="[^"]+"', 'android:icon="@mipmap/ic_launcher"', s)
+              s = re.sub(r'android:roundIcon="[^"]+"', 'android:roundIcon="@mipmap/ic_launcher_round"', s)
+              if 'android:icon=' not in s:
                   s = s.replace("<application", '<application android:icon="@mipmap/ic_launcher"', 1)
-              if n2 == 0:
+              if 'android:roundIcon=' not in s:
                   s = s.replace("<application", '<application android:roundIcon="@mipmap/ic_launcher_round"', 1)
               manifest.write_text(s)
-          print("Installed transparent TamaPoke launcher icon")
+          print("Installed adaptive icon with dark background to eliminate white corners")
           PY
       - name: Remove test-only installation restriction
         run: |
