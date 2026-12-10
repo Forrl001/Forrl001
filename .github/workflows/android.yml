@@ -46,15 +46,16 @@ jobs:
           for folder, size in sizes.items():
               dest = root / "res" / folder
               dest.mkdir(parents=True, exist_ok=True)
-              resized = opaque.resize((size, size), Image.Resampling.LANCZOS)
-              resized.save(dest / "ic_launcher.png")
-              resized.save(dest / "ic_launcher_round.png")
+              legacy = opaque.resize((size, size), Image.Resampling.LANCZOS)
+              legacy.save(dest / "ic_launcher.png")
+              legacy.save(dest / "ic_launcher_round.png")
+              icon.resize((size, size), Image.Resampling.LANCZOS).save(dest / "ic_launcher_foreground.png")
           values = root / "res" / "values"
           values.mkdir(parents=True, exist_ok=True)
-          (values / "ic_launcher_background.xml").write_text('<resources><color name="ic_launcher_background">#020408</color></resources>\n')
+          (values / "ic_launcher_background.xml").write_text('<resources><color name="ic_launcher_background">#020408</color></resources>\\n')
           adaptive = root / "res" / "mipmap-anydpi-v26"
           adaptive.mkdir(parents=True, exist_ok=True)
-          xml = '<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ic_launcher_background"/><foreground android:drawable="@mipmap/ic_launcher"/></adaptive-icon>\n'
+          xml = '<?xml version="1.0" encoding="utf-8"?>\\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ic_launcher_background"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>\\n'
           (adaptive / "ic_launcher.xml").write_text(xml)
           (adaptive / "ic_launcher_round.xml").write_text(xml)
           for manifest in root.rglob("AndroidManifest.xml"):
@@ -66,7 +67,7 @@ jobs:
               if 'android:roundIcon=' not in s:
                   s = s.replace("<application", '<application android:roundIcon="@mipmap/ic_launcher_round"', 1)
               manifest.write_text(s)
-          print("Installed adaptive icon with dark background to eliminate white corners")
+          print("Installed launcher icon with separate adaptive foreground resource")
           PY
       - name: Remove test-only installation restriction
         run: |
